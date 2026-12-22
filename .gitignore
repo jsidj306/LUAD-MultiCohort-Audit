@@ -12,6 +12,9 @@ results/rds/
 *.docx
 MANIFEST.txt
 
+# 保留移交 Level 3 的候选基因/通路清单
+!assets_for_next_levels/*.csv
+
 # Python
 __pycache__/
 *.py[cod]
