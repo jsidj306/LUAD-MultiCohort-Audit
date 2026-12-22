@@ -1,0 +1,17 @@
+name: level2_py
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.10
+  - pyyaml
+  - shap
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - scipy
+  - numpy
+  - pandas
+  - scikit-learn
+prefix: /home/duanjunshan/miniconda3/envs/level2_py
