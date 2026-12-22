@@ -1,6 +1,7 @@
 # 原始/派生数据（体积大、可由脚本重新生成）
 data/
 results/rds/
+results/tables/
 *.rds
 *.RData
 *.tsv
@@ -12,7 +13,7 @@ results/rds/
 *.docx
 MANIFEST.txt
 
-# 保留移交 Level 3 的候选基因/通路清单
+# 保留移交给单细胞后续的候选基因/通路清单
 !assets_for_next_levels/*.csv
 
 # Python

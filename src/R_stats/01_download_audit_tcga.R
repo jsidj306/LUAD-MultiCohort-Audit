@@ -175,7 +175,7 @@ p2 <- ggplot(pca_data, aes(PC1, PC2, color = tss_group, shape = condition)) +
   ) +
   theme_bw(base_size = 11)
 
-pdf("results/figures/week6_tcga_qc_pca.pdf", width = 12, height = 5)
+pdf("results/figures/tcga_qc_pca.pdf", width = 12, height = 5)
 gridExtra::grid.arrange(p1, p2, ncol = 2)
 dev.off()
-message(">>> Done! PCA saved to results/figures/week6_tcga_qc_pca.pdf")
+message(">>> Done! PCA saved to results/figures/tcga_qc_pca.pdf")

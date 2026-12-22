@@ -56,4 +56,4 @@ if (!dl_status || !file.exists(dest_file)) {
   print(peek)
 }
 
-cat("\n>>> [LOCKED] GSE40419 已审计完毕并封存，第 9 周之前请勿对其做任何统计或过滤！\n")
+cat("\n>>> [LOCKED] GSE40419 已审计完毕并封存，之前请勿对其做任何统计或过滤！\n")

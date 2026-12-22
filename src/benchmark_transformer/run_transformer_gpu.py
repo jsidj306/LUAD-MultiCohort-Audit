@@ -138,7 +138,7 @@ def main():
     tss = meta["tss"].values
 
     # ==========================================================================
-    # Part 1: 严格 5 折 Donor-Grouped Nested CV (与 week8 经典基线完全相同的划分)
+    # Part 1: 严格 5 折 Donor-Grouped Nested CV (与 经典基线完全相同的划分)
     # ==========================================================================
     t0 = time.time()
     cv = StratifiedGroupKFold(n_splits=5)
@@ -146,7 +146,7 @@ def main():
     metrics_rows = []
     grad_imp_sum = np.zeros(X.shape[1])
     attn_imp_sum = np.zeros(X.shape[1])
-    fold_imp_records = {}  # 为第 9 周对照实验 4（解释稳定性）提前留存每一折的排行
+    fold_imp_records = {}  # 为对照实验 4（解释稳定性）提前留存每一折的排行
 
     for fold, (tr, te) in enumerate(cv.split(X, y, donors), 1):
         probs, g_imp, a_imp, sel_idx, _ = train_and_eval_gt(
@@ -169,11 +169,11 @@ def main():
         print(f"    [CV Fold {fold}/5] ROC-AUC={m['roc_auc']:.4f} | PR-AUC={m['pr_auc']:.4f} | Brier={m['brier']:.4f}")
 
     df_cv = pd.DataFrame(metrics_rows)
-    df_cv.to_csv("results/tables/week8_gt_nested_cv_metrics.csv", index=False)
+    df_cv.to_csv("results/tables/gt_nested_cv_metrics.csv", index=False)
     print("\n>>> 5-Fold Mean:", df_cv[["roc_auc", "pr_auc", "brier"]].mean().round(4).to_dict())
 
     pd.DataFrame({"barcode": X_df.index, "GeneTransformer": oof_probs, "y_true": y}).to_csv(
-        "results/tables/week8_gt_oof_preds.csv", index=False
+        "results/tables/gt_oof_preds.csv", index=False
     )
 
     df_imp = pd.DataFrame({
@@ -182,7 +182,7 @@ def main():
         "imp_GeneTransformer_attn": attn_imp_sum,
         **fold_imp_records
     })
-    df_imp.to_csv("results/tables/week8_gt_importance.csv", index=False)
+    df_imp.to_csv("results/tables/gt_importance.csv", index=False)
 
     # ==========================================================================
     # Part 2: 对照实验 2 — Leave-TSS-Out 跨批次验证 (与脚本 03 完全相同的 6 个中心)
@@ -207,19 +207,19 @@ def main():
         normal_probs_tss.extend(probs[y[te_mask] == 0])
 
     df_tss = pd.DataFrame(tss_rows)
-    df_tss.to_csv("results/tables/week8_gt_exp2_tss.csv", index=False)
-    np.save("results/tables/week8_gt_exp2_normal_probs.npy", np.array(normal_probs_tss))
+    df_tss.to_csv("results/tables/gt_exp2_tss.csv", index=False)
+    np.save("results/tables/gt_exp2_normal_probs.npy", np.array(normal_probs_tss))
     print(">>> Leave-TSS-Out Mean:", df_tss[["roc_auc", "pr_auc", "brier"]].mean().round(4).to_dict())
 
     # ==========================================================================
-    # Part 3: 在全量发现集上训练并保存锁定模型 (.pt) 供第 9 周外部盲测
+    # Part 3: 在全量发现集上训练并保存锁定模型 (.pt) 供外部盲测
     # ==========================================================================
     print("\n>>> Fitting final locked GeneTransformer on full TCGA-LUAD discovery set...")
     _, _, _, _, locked_art = train_and_eval_gt(
         X, y, X[:10], n_hvg=args.n_hvg, epochs=args.epochs, batch_size=args.batch_size, seed=42
     )
     locked_art["gene_names"] = gene_names
-    torch.save(locked_art, "data/discovery_cohorts/models/week8_gt_locked_model.pt")
+    torch.save(locked_art, "data/discovery_cohorts/models/gt_locked_model.pt")
     print(f">>> All done in {time.time() - t0:.1f}s!")
 
 

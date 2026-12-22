@@ -84,7 +84,7 @@ def main():
     normal_shift["3_Leave_TSS_Out"] = np3
 
     df_res = pd.DataFrame(all_recs)
-    df_res.to_csv("results/tables/week8_exp2_split_comparison.csv", index=False)
+    df_res.to_csv("results/tables/exp2_split_comparison.csv", index=False)
 
     print("\n================ 对照实验 2：划分方式 vs 跨批次泛化 ================")
     print(df_res.groupby(["scheme", "model"])[["roc_auc", "pr_auc", "brier"]].mean().round(4))
@@ -98,9 +98,9 @@ def main():
         axes[idx].set_ylabel("Predicted Prob(Tumor) [Ideal -> 0]")
         axes[idx].axhline(0.5, color="red", linestyle="--", alpha=0.5)
     plt.tight_layout()
-    plt.savefig("results/figures/week8_exp2_batch_shift.png", dpi=200)
+    plt.savefig("results/figures/exp2_batch_shift.png", dpi=200)
     plt.close()
-    print(">>> Exp 2 figure saved to results/figures/week8_exp2_batch_shift.png")
+    print(">>> Exp 2 figure saved to results/figures/exp2_batch_shift.png")
 
 if __name__ == "__main__":
     main()

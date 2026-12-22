@@ -6,7 +6,7 @@
 
 ## 2. 基因与通路层面跨队列复现结果
 - **全基因效应量相关性**：共同检测的 `14,146` 个基因中，`TCGA-LUAD Shrunk log2FC` 与 `GSE40419 log2FC` 的 Pearson `r = 0.7942`（Spearman `rho = 0.8399`）。
-- **高一致率**：TCGA 三方法共识 DEG（3,066 个）在 `GSE40419` 中的**方向一致率达 `98.17%`**（同时满足 `FDR < 0.05` 且同向达 **`92.53%`**）；TCGA Top-100 DEG 方向一致率高达 **`100.00%`**；共沉淀出 **`2837` 个双队列验证的稳健候选基因**（见 `assets_for_next_levels/candidate_genes.csv`）。
+- **高一致率**：TCGA 三方法共识 DEG（3,066 个）在 `GSE40419` 中的**方向一致率达 `98.17%`**（同时满足 `FDR < 0.05` 且同向达 **`92.53%`**）；TCGA Top-100 DEG 方向一致率高达 **`100.00%`**；共沉淀出 **`2837` 个双队列验证的稳健候选基因**（见 [`candidate_genes.csv`](../assets_for_next_levels/candidate_genes.csv)）。
 - **Hallmark GSEA 通路复现**：NES 相关系数 **`r = 0.8850`**，TCGA 33 条显著通路在 `GSE40419` 中方向一致率 **`93.94%`**（双向均显著且同向 `78.79%`）。
 
 ### 重点追踪基因跨队列复现表（GeneTransformer ECM 基因 vs RF 增殖基因 vs 共线性 DEG）

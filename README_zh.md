@@ -30,10 +30,10 @@
 ├── data/                        # 原始与处理后矩阵 (gitignored)
 ├── src/
 │   ├── R_stats/                 # 01~07: 数据审计、DESeq2/edgeR/limma、ORA/GSEA/GSVA、GSE40419验证
-│   ├── py_models/               # 01~09: Nested CV、对照实验1-5、资产打包与报告生成
-│   └── benchmark_transformer/   # 原 GeneTransformer 架构适配器与 Colab T4 运行脚本
+│   ├── py_models/               # 01~09: Nested CV、对照实验1-5、资产打包与指标汇总
+│   └── benchmark_transformer/   # 原 GeneTransformer 架构适配器与 T4 GPU 运行脚本
 ├── results/
-│   ├── tables/                  # 完整 DEG 表、GSEA/GSVA 矩阵、5 大对照实验量化汇总
+│   ├── tables/                  # 生成的结果表（已 gitignore，重跑脚本产出）
 │   └── figures/                 # 火山图、MA图、校准曲线、泄漏与迁移箱线图等核心图表
 ├── reports/                     # 4 份完整技术/专题报告 (含 6 大自检问答)
 └── assets_for_next_levels/      # 移交单细胞转录组后续的候选基因、通路与科学问题清单
@@ -45,12 +45,12 @@
   `src/R_stats/01_*.R` 至 `07_*.R`。
 - **Python 机器学习部分**：在 WSL Conda 环境 `level2_py` 下按顺序运行
   `src/py_models/01_*.py` 至 `09_*.py`（`GeneTransformer` 因 WSL2 Torch 线程兼容性限制，通过
-  `src/benchmark_transformer/run_transformer_colab.py` 在 Colab T4 GPU 运行后由
-  `05_merge_colab_results.py` 无缝合入）。
+  `src/benchmark_transformer/run_transformer_gpu.py` 在 T4 GPU 运行后由
+  `05_merge_transformer_results.py` 无缝合入）。
 
 ## 报告导航
 
-- [总技术报告与 6 大自检问答](reports/technical_report_level2.md)
+- [总技术报告与 6 大自检问答](reports/technical_report.md)
 - [传统模型与 GeneTransformer 对照实验报告](reports/01_traditional_vs_transformer_report.md)
 - [批次效应与数据泄漏案例研究](reports/02_batch_effect_and_leakage_case_study.md)
 - [独立队列验证报告 (GSE40419)](reports/03_independent_cohort_validation_report.md)

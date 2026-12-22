@@ -110,8 +110,8 @@ def main():
         fold_shap["RandomForest"].append(vrf)
         print(f"    Computed Fold {fold}/5 SHAP for LR_L2, LR_L1, RandomForest.")
 
-    # 4. 纳入 Colab 导回的 GeneTransformer 5 折 Grad*Input 重要度
-    gt_df = pd.read_csv("results/tables/week8_gt_importance.csv").set_index("gene_symbol").loc[gene_names]
+    # 4. 纳入 GPU 导回的 GeneTransformer 5 折 Grad*Input 重要度
+    gt_df = pd.read_csv("results/tables/gt_importance.csv").set_index("gene_symbol").loc[gene_names]
     gt_cols = [f"fold{i}_grad_imp" for i in range(1, 6)]
     if all(c in gt_df.columns for c in gt_cols):
         fold_shap["GeneTransformer"] = [gt_df[c].values for c in gt_cols]
@@ -167,7 +167,7 @@ def main():
     })
 
     df_sum = pd.DataFrame(summary_rows)
-    df_sum.to_csv("results/tables/week9_exp4_stability_summary.csv", index=False)
+    df_sum.to_csv("results/tables/exp4_stability_summary.csv", index=False)
     print("\n================ 对照实验 4：SHAP/特征解释稳定性汇总 ================")
     print(df_sum.round(4).to_string(index=False))
 
@@ -187,7 +187,7 @@ def main():
                 "top50_fold_freq": int(freq),
                 "mean_importance": float(mean_v[idx]),
             })
-    pd.DataFrame(consensus_rows).to_csv("results/tables/week9_exp4_top15_consensus_genes.csv", index=False)
+    pd.DataFrame(consensus_rows).to_csv("results/tables/exp4_top15_consensus_genes.csv", index=False)
 
     # 8. 绘图：单基因 Jaccard vs 通路 Jaccard
     df_cf = df_sum[df_sum["axis"] == "Cross-Fold (5 folds)"].set_index("model")
@@ -199,9 +199,9 @@ def main():
     ax.set_ylim(0, 1.05)
     plt.xticks(rotation=15, ha="right")
     plt.tight_layout()
-    plt.savefig("results/figures/week9_exp4_shap_stability.png", dpi=200)
+    plt.savefig("results/figures/exp4_shap_stability.png", dpi=200)
     plt.close()
-    print(">>> Exp 4 figure saved to results/figures/week9_exp4_shap_stability.png")
+    print(">>> Exp 4 figure saved to results/figures/exp4_shap_stability.png")
 
 
 if __name__ == "__main__":

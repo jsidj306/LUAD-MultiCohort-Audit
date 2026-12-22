@@ -48,14 +48,14 @@ for fold, (tr, te) in enumerate(outer.split(X_arr, y, groups), 1):
 df = pd.DataFrame(records)
 print("\n================ GeneTransformer (Donor-Grouped 5-fold) ================")
 print(df[["roc_auc", "pr_auc", "brier"]].mean().round(4))
-df.to_csv("results/tables/week8_transformer_metrics.csv", index=False)
+df.to_csv("results/tables/transformer_metrics.csv", index=False)
 
 # 保存 GeneTransformer 特征重要度，供 02 合并对比
 df_imp = pd.DataFrame({"gene_symbol": gene_names, "imp_GeneTransformer": imp_sum})
-df_imp.to_csv("results/tables/week8_transformer_importance.csv", index=False)
+df_imp.to_csv("results/tables/transformer_importance.csv", index=False)
 
 # 合并进主重要度表
-main = pd.read_csv("results/tables/week8_ml_feature_importance.csv")
+main = pd.read_csv("results/tables/ml_feature_importance.csv")
 merged = main.merge(df_imp, on="gene_symbol", how="left")
-merged.to_csv("results/tables/week8_ml_feature_importance.csv", index=False)
+merged.to_csv("results/tables/ml_feature_importance.csv", index=False)
 print(">>> Saved transformer metrics + merged importance.")

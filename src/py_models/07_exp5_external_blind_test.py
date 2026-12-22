@@ -26,7 +26,7 @@ def eval_with_threshold(y_true, y_prob, thresh):
 
 def main():
     print(">>> [Exp 5] Zero-Shot External Validation on GSE40419 (log2 RPKM)...")
-    bundle = joblib.load("data/discovery_cohorts/models/week8_locked_discovery_models.joblib")
+    bundle = joblib.load("data/discovery_cohorts/models/locked_discovery_models.joblib")
     models = bundle["models"]
     disc_genes = bundle["gene_names"]
 
@@ -77,7 +77,7 @@ def main():
             records.append(m_c)
 
     df_ext = pd.DataFrame(records)
-    df_ext.to_csv("results/tables/week9_exp5_external_ml_metrics.csv", index=False)
+    df_ext.to_csv("results/tables/exp5_external_ml_metrics.csv", index=False)
 
     print("\n================ 对照实验 5：GSE40419 独立盲测结果 ================")
     cols_show = ["setting", "model", "roc_auc", "pr_auc", "brier", "normal_recall", "tumor_recall"]
@@ -85,7 +85,7 @@ def main():
 
     # 保存盲测概率供分析
     pd.DataFrame({**prob_store, "y_true": y_val, "gsm_id": val_meta["gsm_id"].values}).to_csv(
-        "results/tables/week9_exp5_external_probs.csv", index=False
+        "results/tables/exp5_external_probs.csv", index=False
     )
 
     # 绘图：可视化外部队列中 Normal vs Tumor 预测概率的 Domain Shift 偏移
@@ -98,9 +98,9 @@ def main():
         if i == 0:
             axes[i].set_ylabel("Predicted P(Tumor) on GSE40419 (Zero-Shot)")
     plt.tight_layout()
-    plt.savefig("results/figures/week9_exp5_external_score_shift.png", dpi=200)
+    plt.savefig("results/figures/exp5_external_score_shift.png", dpi=200)
     plt.close()
-    print(">>> Exp 5 figure saved to results/figures/week9_exp5_external_score_shift.png")
+    print(">>> Exp 5 figure saved to results/figures/exp5_external_score_shift.png")
 
 
 if __name__ == "__main__":

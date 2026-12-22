@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
   library(gridExtra)
 })
 
-# 确保处于 Level2 根目录
+# 确保处于项目根目录
 stopifnot(dir.exists("data/discovery_cohorts"))
 dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
 dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
@@ -43,7 +43,7 @@ res_shrunk <- lfcShrink(dds_paired, coef = coef_name, type = "apeglm")
 res_full_shrunk <- lfcShrink(dds_full, coef = coef_name, type = "apeglm")
 
 # 绘制 MA 图对比（展示为什么需要 LFC shrinkage：消除低表达高方差假象）
-pdf("results/figures/week7_ma_plot_shrinkage.pdf", width = 11, height = 5)
+pdf("results/figures/ma_plot_shrinkage.pdf", width = 11, height = 5)
 par(mfrow = c(1, 2))
 plotMA(res_raw, ylim = c(-8, 8), main = "Paired DESeq2: Unshrunk LFC (noisy low counts)")
 plotMA(res_shrunk, ylim = c(-8, 8), main = "Paired DESeq2: apeglm Shrunk LFC")
@@ -134,7 +134,7 @@ write_csv(deg_complete, "results/tables/tcga_luad_deg_complete.csv")
 message("    Saved full DEG table to results/tables/tcga_luad_deg_complete.csv")
 
 # 打印关键核查摘要
-cat("\n================ 第 7 周 DEG 统计与交叉验证摘要 ================\n")
+cat("\n================  DEG 统计与交叉验证摘要 ================\n")
 cat("1. DESeq2 (Paired) 显著 DEG (FDR<0.05, |log2FC_shrunk|>1):",
     sum(deg_complete$sig_deseq2), "\n")
 cat("   其中 Tumor 上调:", sum(deg_complete$direction == "Up_in_Tumor"),
@@ -152,7 +152,7 @@ prior_check <- deg_complete %>%
   filter(prior_tag != "Other") %>%
   select(gene_symbol, prior_tag, log2FC_shrunk, ci95_low, ci95_high, padj_BH, consensus_3methods)
 print(as.data.frame(prior_check), row.names = FALSE)
-write_csv(prior_check, "results/tables/week7_genetransformer_genes_in_rnaseq.csv")
+write_csv(prior_check, "results/tables/genetransformer_genes_in_rnaseq.csv")
 
 # ==============================================================================
 # 5. 核心可视化：火山图 + 三方法一致性散点图
@@ -193,7 +193,7 @@ p_vol <- ggplot(vol_df, aes(x = log2FC_shrunk, y = neg_log10_fdr)) +
   ) +
   theme_bw(base_size = 11)
 
-ggsave("results/figures/week7_volcano_paired_deseq2.pdf", p_vol, width = 9, height = 7)
+ggsave("results/figures/volcano_paired_deseq2.pdf", p_vol, width = 9, height = 7)
 
 p_corr <- ggplot(deg_complete, aes(x = log2FC_shrunk, y = edger_logFC)) +
   geom_point(alpha = 0.25, size = 1, color = "#3182bd") +
@@ -205,5 +205,5 @@ p_corr <- ggplot(deg_complete, aes(x = log2FC_shrunk, y = edger_logFC)) +
   ) +
   theme_bw(base_size = 11)
 
-ggsave("results/figures/week7_deseq2_vs_edger_corr.pdf", p_corr, width = 6, height = 5.5)
-message(">>> Week 7 Phase B complete!")
+ggsave("results/figures/deseq2_vs_edger_corr.pdf", p_corr, width = 6, height = 5.5)
+message(">>>  Phase B complete!")

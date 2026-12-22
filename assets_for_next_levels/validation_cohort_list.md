@@ -1,4 +1,4 @@
-# Audited Cohorts for Cross-Level Reuse (Level 3, 5, 6, 7)
+# Audited Cohorts for Cross-Project Reuse
 
 ## 1. Discovery Cohort: TCGA-LUAD
 - **Data Type:** Bulk RNA-seq (`STAR - Counts`, raw integer counts)

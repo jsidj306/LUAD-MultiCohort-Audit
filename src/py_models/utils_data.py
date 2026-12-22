@@ -49,7 +49,7 @@ class HVGSelector(BaseEstimator, TransformerMixin):
 
 
 def compute_binary_metrics(y_true, y_prob):
-    """计算第 8 周核心指标：ROC-AUC, PR-AUC, Brier Score (校准误差)."""
+    """计算核心指标：ROC-AUC, PR-AUC, Brier Score (校准误差)."""
     return {
         "roc_auc": float(roc_auc_score(y_true, y_prob)),
         "pr_auc": float(average_precision_score(y_true, y_prob)),

@@ -86,11 +86,11 @@ dds_full <- DESeq(dds_full)
 saveRDS(dds_full, "data/discovery_cohorts/models/dds_tcga_luad_full.rds")
 message("    Saved Model B to data/discovery_cohorts/models/dds_tcga_luad_full.rds")
 
-# 快速打印默认 Wald 检验显著基因数预览（第 7 周再做 lfcShrink、CI 与完整对比）
+# 快速打印默认 Wald 检验显著基因数预览（再做 lfcShrink、CI 与完整对比）
 res_p <- results(dds_paired, name = "condition_Tumor_vs_Normal", alpha = 0.05)
 res_f <- results(dds_full, name = "condition_Tumor_vs_Normal", alpha = 0.05)
 
-cat("\n================ 第 6 周 DESeq2 基线拟合完成预览 ================\n")
+cat("\n================  DESeq2 基线拟合完成预览 ================\n")
 cat("Model A (严格配对) 显著 DEG (padj < 0.05, |log2FC| > 1):",
     sum(res_p$padj < 0.05 & abs(res_p$log2FoldChange) > 1, na.rm = TRUE), "\n")
 cat("Model B (全量+TSS) 显著 DEG (padj < 0.05, |log2FC| > 1):",

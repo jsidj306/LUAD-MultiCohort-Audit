@@ -1,7 +1,7 @@
 # 传统统计/机器学习模型与 GeneTransformer 对照实验报告
 
 ## 1. 实验设计背景
-本报告在严格的**供体隔离 5 折嵌套交叉验证（Donor-Grouped Nested CV, `TCGA-LUAD`, n=576）**、**跨批次 Leave-TSS-Out** 以及**跨折 SHAP/梯度归因稳定性分析**框架下，系统对比 `LR (L2)`、`LR (L1)`、`Random Forest`、`SVM (RBF)` 与原有深度学习模型 `GeneTransformer`（复用了 `GeneTransformer/src/model.py` 架构，Colab T4 GPU 训练）。
+本报告在严格的**供体隔离 5 折嵌套交叉验证（Donor-Grouped Nested CV, `TCGA-LUAD`, n=576）**、**跨批次 Leave-TSS-Out** 以及**跨折 SHAP/梯度归因稳定性分析**框架下，系统对比 `LR (L2)`、`LR (L1)`、`Random Forest`、`SVM (RBF)` 与原有深度学习模型 `GeneTransformer`（复用 GeneTransformer 的 Transformer 架构，T4 GPU 训练）。
 
 ## 2. 内部发现队列泛化与概率校准对比（阶段 D）
 | Model | ROC-AUC (mean ± std) | PR-AUC (mean ± std) | Brier Score (mean ± std) |
@@ -14,7 +14,9 @@
 
 **核心发现：**
 - 在发现队列内部，传统线性模型与复杂模型在判别排序上几乎打平（ROC-AUC 均 ≥ 0.9995），但 **`LR_L2` 拥有最低的概率校准误差（Brier = 0.0030）**。
-- 在 `Leave-TSS-Out` 跨中心验证箱线图（`results/figures/week8_exp2_batch_shift.png`）中，`LR_L2` 对 Normal 样本的预测概率紧贴 0，而 `RandomForest` 在未见中心上出现明显的概率右漂移（上界突破 0.5）。
+- 在 `Leave-TSS-Out` 跨中心验证中，`LR_L2` 对 Normal 样本的预测概率紧贴 0，而 `RandomForest` 在未见中心上出现明显的概率右漂移（上界突破 0.5）。
+
+![Leave-TSS-Out 跨中心概率漂移](../results/figures/exp2_batch_shift.png)
 
 ## 3. 对照实验 1：单变量差异表达（DESeq2）vs. 多变量分类特征
 | Top_N | DEG_vs_LR_L2 | DEG_vs_LR_L1 | DEG_vs_RF | LR_L2_vs_RF | DEG_vs_GeneTransformer | RF_vs_GeneTransformer |

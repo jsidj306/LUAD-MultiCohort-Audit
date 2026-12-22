@@ -39,10 +39,10 @@ leakage-free harness. Chinese version: [README_zh.md](README_zh.md).
 ├── data/                        # raw + processed matrices (gitignored)
 ├── src/
 │   ├── R_stats/                 # 01–07: cohort audit, DESeq2/edgeR/limma, ORA/GSEA/GSVA, GSE40419
-│   ├── py_models/               # 01–09: nested CV, experiments 1–5, asset packaging, report gen
-│   └── benchmark_transformer/   # GeneTransformer adapter + Colab T4 runner
+│   ├── py_models/               # 01–09: nested CV, experiments 1–5, asset packaging, metrics summary
+│   └── benchmark_transformer/   # GeneTransformer adapter + T4 GPU runner
 ├── results/
-│   ├── tables/                  # full DEG table, GSEA/GSVA matrices, experiment summaries
+│   ├── tables/                  # generated result tables (gitignored, re-run scripts to produce)
 │   └── figures/                 # volcano/MA/calibration plots, leakage & transfer boxplots
 ├── reports/                     # 4 technical reports (incl. 6 self-check Q&A)
 └── assets_for_next_levels/      # candidate genes/pathways handed to single-cell follow-up
@@ -50,16 +50,15 @@ leakage-free harness. Chinese version: [README_zh.md](README_zh.md).
 
 ## Reproduction
 
-- **R / statistics & pathway** (weeks 6, 7, 9): run `src/R_stats/01_*.R` … `07_*.R` in the
-  Bioconductor Docker image + RStudio.
-- **Python / ML** (weeks 8, 9, 10): run `src/py_models/01_*.py` … `09_*.py` in the WSL conda env
-  `level2_py`. GeneTransformer is run on a Colab T4 GPU via
-  `src/benchmark_transformer/run_transformer_colab.py` (WSL2 Torch thread-compat limitation) and
-  merged back by `05_merge_colab_results.py`.
+- **R / statistics & pathway**: run `src/R_stats/01_*.R` … `07_*.R` in the Bioconductor Docker
+  image + RStudio.
+- **Python / ML**: run `src/py_models/01_*.py` … `09_*.py` in the WSL conda env `level2_py`.
+  GeneTransformer is run on a T4 GPU via `src/benchmark_transformer/run_transformer_gpu.py`
+  (WSL2 Torch thread-compat limitation) and merged back by `05_merge_transformer_results.py`.
 
 ## Reports
 
-- [Total technical report & 6 self-check Q&A](reports/technical_report_level2.md)
+- [Total technical report & 6 self-check Q&A](reports/technical_report.md)
 - [Traditional models vs GeneTransformer](reports/01_traditional_vs_transformer_report.md)
 - [Batch effect & leakage case study](reports/02_batch_effect_and_leakage_case_study.md)
 - [Independent-cohort validation (GSE40419)](reports/03_independent_cohort_validation_report.md)

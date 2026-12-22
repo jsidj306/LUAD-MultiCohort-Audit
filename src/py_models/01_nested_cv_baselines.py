@@ -117,24 +117,24 @@ def main():
         print(f"    Fold {fold_idx}/5 finished.")
 
     df_metrics = pd.DataFrame(fold_records)
-    df_metrics.to_csv("results/tables/week8_nested_cv_metrics.csv", index=False)
+    df_metrics.to_csv("results/tables/nested_cv_metrics.csv", index=False)
 
     summary = df_metrics.groupby("model")[["roc_auc", "pr_auc", "brier"]].agg(["mean", "std"])
-    print("\n================ 第 8 周 Nested CV 性能与校准汇总 ================")
+    print("\n================  Nested CV 性能与校准汇总 ================")
     print(summary.round(4))
 
     # 保存汇总特征重要度
     df_imp = pd.DataFrame({"gene_symbol": gene_names})
     for k, v in feat_imp_sum.items():
         df_imp[f"imp_{k}"] = v
-    df_imp.to_csv("results/tables/week8_ml_feature_importance.csv", index=False)
+    df_imp.to_csv("results/tables/ml_feature_importance.csv", index=False)
 
     # 保存 OOF 预测结果
     df_oof = pd.DataFrame(oof_preds, index=X.index)
     df_oof["y_true"] = y
     df_oof["donor_id"] = groups
     df_oof["tss"] = meta["tss"].values
-    df_oof.to_csv("results/tables/week8_nested_cv_oof_preds.csv")
+    df_oof.to_csv("results/tables/nested_cv_oof_preds.csv")
 
     print(">>> [3/4] Plotting ROC, PR & Calibration curves...")
     fig, axes = plt.subplots(1, 3, figsize=(16, 5))
@@ -164,10 +164,10 @@ def main():
     axes[2].legend(fontsize=8)
 
     plt.tight_layout()
-    plt.savefig("results/figures/week8_nested_cv_roc_pr_calibration.png", dpi=200)
+    plt.savefig("results/figures/nested_cv_roc_pr_calibration.png", dpi=200)
     plt.close()
 
-    print(">>> [4/4] Fitting locked discovery models on full TCGA-LUAD for Week 9 validation...")
+    print(">>> [4/4] Fitting locked discovery models on full TCGA-LUAD for  validation...")
     locked_models = {}
     for name, (pipe, param_grid) in model_specs.items():
         if param_grid is not None:
@@ -177,7 +177,7 @@ def main():
         else:
             locked_models[name] = pipe.fit(X_arr, y)
     joblib.dump({"models": locked_models, "gene_names": gene_names},
-                "data/discovery_cohorts/models/week8_locked_discovery_models.joblib")
+                "data/discovery_cohorts/models/locked_discovery_models.joblib")
     print(">>> Done! Saved locked models and figures.")
 
 if __name__ == "__main__":

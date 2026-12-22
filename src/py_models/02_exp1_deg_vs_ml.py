@@ -7,9 +7,9 @@ from scipy.stats import spearmanr
 from utils_data import load_discovery_data
 
 def main():
-    print(">>> [Exp 1] Comparing Week 7 DESeq2 DEGs vs Week 8 ML & GeneTransformer Features...")
+    print(">>> [Exp 1] Comparing  DESeq2 DEGs vs  ML & GeneTransformer Features...")
     deg = pd.read_csv("results/tables/tcga_luad_deg_complete.csv")
-    imp = pd.read_csv("results/tables/week8_ml_feature_importance.csv")
+    imp = pd.read_csv("results/tables/ml_feature_importance.csv")
     X, _, _ = load_discovery_data()
 
     deg_clean = (deg.dropna(subset=["gene_symbol", "wald_stat"])
@@ -42,7 +42,7 @@ def main():
         overlap_rows.append(row)
 
     df_ov = pd.DataFrame(overlap_rows)
-    df_ov.to_csv("results/tables/week8_exp1_feature_overlap.csv", index=False)
+    df_ov.to_csv("results/tables/exp1_feature_overlap.csv", index=False)
     print("\n--- Top-N 特征重合数统计 ---")
     print(df_ov.to_string(index=False))
 
@@ -60,7 +60,7 @@ def main():
     if has_gt:
         show_cols.append("rank_GeneTransformer")
     print(top15[show_cols].to_string(index=False))
-    top15.to_csv("results/tables/week8_exp1_top15_deg_ml_ranks.csv", index=False)
+    top15.to_csv("results/tables/exp1_top15_deg_ml_ranks.csv", index=False)
 
     # 3. 绘图对比
     n_plots = 3 if has_gt else 2
@@ -78,9 +78,9 @@ def main():
         axes[i].set_ylabel(ylabel)
 
     plt.tight_layout()
-    plt.savefig("results/figures/week8_exp1_deg_vs_ml.png", dpi=200)
+    plt.savefig("results/figures/exp1_deg_vs_ml.png", dpi=200)
     plt.close()
-    print(">>> Exp 1 saved to results/figures/week8_exp1_deg_vs_ml.png")
+    print(">>> Exp 1 saved to results/figures/exp1_deg_vs_ml.png")
 
 if __name__ == "__main__":
     main()

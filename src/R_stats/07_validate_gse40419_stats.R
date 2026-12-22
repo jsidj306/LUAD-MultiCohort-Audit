@@ -15,7 +15,7 @@ dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
 dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
 
 # ==============================================================================
-# 0. 顺手导出 MSigDB Hallmark 基因集给第9周 Python 对照实验 4 使用
+# 0. 顺手导出 MSigDB Hallmark 基因集给 Python 对照实验 4 使用
 # ==============================================================================
 hallmark_t2g <- if (packageVersion("msigdbr") >= "10.0.0") {
   msigdbr(species = "Homo sapiens", collection = "H")
@@ -120,7 +120,7 @@ val_deg <- topTable(fit, coef = "conditionTumor", number = Inf, sort.by = "P") %
     val_t      = t,
     val_FDR    = adj.P.Val
   )
-write_csv(val_deg, "results/tables/week9_gse40419_limma_deg.csv")
+write_csv(val_deg, "results/tables/gse40419_limma_deg.csv")
 
 # ==============================================================================
 # 3. 统计复现核查：TCGA-LUAD vs GSE40419 基因方向与效应量一致性
@@ -158,7 +158,7 @@ focus_tab <- comp_deg %>%
   filter(gene_symbol %in% focus) %>%
   select(gene_symbol, tcga_lfc = log2FC_shrunk, tcga_FDR = padj_BH, val_log2FC, val_FDR, same_direction)
 print(as.data.frame(focus_tab), row.names = FALSE)
-write_csv(focus_tab, "results/tables/week9_focus_genes_replication.csv")
+write_csv(focus_tab, "results/tables/focus_genes_replication.csv")
 
 # ==============================================================================
 # 4. 通路复现核查：GSE40419 GSEA vs TCGA-LUAD GSEA
@@ -174,13 +174,13 @@ gsea_val <- GSEA(
 )@result %>%
   transmute(Pathway = ID, val_NES = NES, val_FDR = p.adjust)
 
-gsea_tcga <- read_csv("results/tables/week7_gsea_hallmark.csv", show_col_types = FALSE) %>%
+gsea_tcga <- read_csv("results/tables/gsea_hallmark.csv", show_col_types = FALSE) %>%
   transmute(Pathway = ID, tcga_NES = NES, tcga_FDR = p.adjust)
 
 comp_pw <- gsea_tcga %>%
   inner_join(gsea_val, by = "Pathway") %>%
   mutate(same_dir = sign(tcga_NES) == sign(val_NES))
-write_csv(comp_pw, "results/tables/week9_gsea_replication.csv")
+write_csv(comp_pw, "results/tables/gsea_replication.csv")
 
 sig_tcga_pw <- comp_pw %>% filter(tcga_FDR < 0.05)
 cat(sprintf("\n5. Hallmark 通路 NES 相关系数 r = %.4f\n", cor(comp_pw$tcga_NES, comp_pw$val_NES)))
@@ -214,7 +214,7 @@ p2 <- ggplot(comp_pw, aes(x = tcga_NES, y = val_NES)) +
   ) +
   theme_bw(base_size = 11)
 
-pdf("results/figures/week9_exp5_deg_pathway_replication.pdf", width = 12, height = 5.2)
+pdf("results/figures/exp5_deg_pathway_replication.pdf", width = 12, height = 5.2)
 gridExtra::grid.arrange(p1, p2, ncol = 2)
 dev.off()
-message(">>> Done! Saved results/figures/week9_exp5_deg_pathway_replication.pdf")
+message(">>> Done! Saved results/figures/exp5_deg_pathway_replication.pdf")

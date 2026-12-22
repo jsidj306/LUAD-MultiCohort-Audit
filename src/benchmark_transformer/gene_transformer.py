@@ -1,20 +1,17 @@
 import os
-import importlib.util
+import sys
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-# 直接动态加载你原有的 GeneTransformer/src/model.py，保证架构 100% 一致
-ORIG_MODEL_PATH = "/mnt/d/QLDownload/Cursor/项目2/scratch/GeneTransformer/src/model.py"
-if not os.path.exists(ORIG_MODEL_PATH):
-    raise FileNotFoundError(f"未找到原模型文件: {ORIG_MODEL_PATH}")
+# 复用本仓库自带的 model.py（与 GeneTransformer 项目同架构），避免硬编码外部机器路径。
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 
-spec = importlib.util.spec_from_file_location("orig_gt_model", ORIG_MODEL_PATH)
-orig_gt_mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(orig_gt_mod)
-OrigGeneTransformer = orig_gt_mod.GeneTransformer
+from model import GeneTransformer as OrigGeneTransformer
 
 
 class GeneTransformerClassifier(BaseEstimator, ClassifierMixin):

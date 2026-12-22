@@ -82,7 +82,7 @@ def main():
                                      k_feat=50, scenario_name="C_Null_PermutedLabels(K=50)"))
 
     df = pd.DataFrame(all_recs)
-    df.to_csv("results/tables/week8_exp3_leakage_quantification.csv", index=False)
+    df.to_csv("results/tables/exp3_leakage_quantification.csv", index=False)
 
     summary = df.groupby(["scenario", "model", "strategy"])[["roc_auc", "pr_auc", "brier"]].mean().round(4)
     print("\n================ 对照实验 3：特征选择数据泄漏量化表 ================")
@@ -99,9 +99,9 @@ def main():
     ax.set_ylim(0.3, 1.05)
     plt.xticks(rotation=15, ha="right")
     plt.tight_layout()
-    plt.savefig("results/figures/week8_exp3_leakage_trap.png", dpi=200)
+    plt.savefig("results/figures/exp3_leakage_trap.png", dpi=200)
     plt.close()
-    print(">>> Exp 3 figure saved to results/figures/week8_exp3_leakage_trap.png")
+    print(">>> Exp 3 figure saved to results/figures/exp3_leakage_trap.png")
 
 if __name__ == "__main__":
     main()

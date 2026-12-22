@@ -9,10 +9,10 @@ def main():
     os.makedirs("results/tables", exist_ok=True)
     os.makedirs("results/figures", exist_ok=True)
 
-    print(">>> [1/3] Integrating all 5 models (incl. Colab GeneTransformer) for Exp 5 summary...")
-    df_ext = pd.read_csv("results/tables/week9_exp5_external_ml_metrics.csv")
+    print(">>> [1/3] Integrating all 5 models (incl. GeneTransformer) for Exp 5 summary...")
+    df_ext = pd.read_csv("results/tables/exp5_external_ml_metrics.csv")
 
-    # 纳入你在 Colab 上刚跑出的 GeneTransformer 外部盲测结果
+    # 纳入你在 GPU 上刚跑出的 GeneTransformer 外部盲测结果
     gt_ext_rows = [
         {"roc_auc": 0.9890, "pr_auc": 0.9924, "brier": 0.4525, "normal_recall": 0.0000,
          "tumor_recall": 1.0000, "model": "GeneTransformer_HVG2000",
@@ -26,10 +26,10 @@ def main():
     ]
     df_ext = df_ext[~df_ext["model"].str.startswith("GeneTransformer")]
     df_ext_all = pd.concat([df_ext, pd.DataFrame(gt_ext_rows)], ignore_index=True)
-    df_ext_all.to_csv("results/tables/week10_final_exp5_all5models.csv", index=False)
+    df_ext_all.to_csv("results/tables/final_exp5_all5models.csv", index=False)
 
     # 绘制全项目核心对比总图：内部 Nested CV vs 外部独立队列 (ROC-AUC vs Brier Score)
-    df_int = pd.read_csv("results/tables/week8_nested_cv_metrics.csv")
+    df_int = pd.read_csv("results/tables/nested_cv_metrics.csv")
     int_mean = df_int.groupby("model")[["roc_auc", "brier"]].mean()
     ext_a = df_ext_all[df_ext_all["setting"] == "A_Strict_ZeroShot_Fixed0.5"].set_index("model")
 
@@ -55,13 +55,13 @@ def main():
     axes[1].legend()
 
     plt.tight_layout()
-    plt.savefig("results/figures/week10_summary_dashboard.png", dpi=200)
+    plt.savefig("results/figures/summary_dashboard.png", dpi=200)
     plt.close()
 
-    print(">>> [2/3] Packaging candidate_genes.csv & candidate_pathways.csv for Level 3+...")
+    print(">>> [2/3] Packaging candidate_genes.csv & candidate_pathways.csv for follow-up stages...")
     tcga_deg = pd.read_csv("results/tables/tcga_luad_deg_complete.csv")
-    val_deg  = pd.read_csv("results/tables/week9_gse40419_limma_deg.csv")
-    ml_imp   = pd.read_csv("results/tables/week8_ml_feature_importance.csv")
+    val_deg  = pd.read_csv("results/tables/gse40419_limma_deg.csv")
+    ml_imp   = pd.read_csv("results/tables/ml_feature_importance.csv")
 
     tcga_clean = (tcga_deg[tcga_deg["consensus_3methods"] == True]
                   .dropna(subset=["gene_symbol"])
@@ -89,8 +89,8 @@ def main():
     print(f"    Saved {len(cand_genes)} cross-cohort validated consensus genes -> assets_for_next_levels/candidate_genes.csv")
 
     # 打包候选通路与 leading-edge genes
-    gsea_tcga = pd.read_csv("results/tables/week7_gsea_hallmark.csv")
-    gsea_rep  = pd.read_csv("results/tables/week9_gsea_replication.csv")
+    gsea_tcga = pd.read_csv("results/tables/gsea_hallmark.csv")
+    gsea_rep  = pd.read_csv("results/tables/gsea_replication.csv")
     cand_pw = gsea_rep.merge(gsea_tcga[["ID", "setSize", "leading_edge", "core_enrichment"]],
                              left_on="Pathway", right_on="ID", how="left").drop(columns=["ID"])
     cand_pw = cand_pw[(cand_pw["tcga_FDR"] < 0.05) & (cand_pw["val_FDR"] < 0.05) & (cand_pw["same_dir"])]
@@ -100,7 +100,7 @@ def main():
 
     print(">>> [3/3] Writing validation_cohort_list.md & open_biological_questions.md...")
     with open("assets_for_next_levels/validation_cohort_list.md", "w", encoding="utf-8") as f:
-        f.write("""# Audited Cohorts for Cross-Level Reuse (Level 3, 5, 6, 7)
+        f.write("""# Audited Cohorts for Cross-Project Reuse
 
 ## 1. Discovery Cohort: TCGA-LUAD
 - **Data Type:** Bulk RNA-seq (`STAR - Counts`, raw integer counts)
@@ -116,19 +116,19 @@ def main():
 """)
 
     with open("assets_for_next_levels/open_biological_questions.md", "w", encoding="utf-8") as f:
-        f.write("""# Open Biological Questions Handed Off to Level 3 (scRNA-seq)
+        f.write("""# Open Biological Questions Handed Off to Single-Cell Follow-up (scRNA-seq)
 
 1. **Stromal Dilution vs. Active Tumor-ECM Remodeling (`COL11A1` vs `DCN`/`DPT`)**
-   - *Observation in Level 2:* In paired TCGA-LUAD and GSE40419, `COL11A1` is massively upregulated (`log2FC = +6.08` TCGA / `+1.83` GSE40419), whereas canonical stromal/ECM genes prioritized by `GeneTransformer` (`DCN`, `DPT`, `LPL`, `ABCA8`, `PDK4`) are strongly downregulated (`log2FC = -1.19` to `-3.41`).
-   - *Hypothesis for Level 3 scRNA-seq:* Bulk RNA-seq mixes cellular proportions with per-cell expression. `COL11A1` likely marks an expanding tumor-specific myofibroblast/myCAF population, whereas `DCN`/`DPT` drop due to relative dilution of normal resident alveolar fibroblasts and adipocytes.
+   - *Observation in bulk RNA-seq:* In paired TCGA-LUAD and GSE40419, `COL11A1` is massively upregulated (`log2FC = +6.08` TCGA / `+1.83` GSE40419), whereas canonical stromal/ECM genes prioritized by `GeneTransformer` (`DCN`, `DPT`, `LPL`, `ABCA8`, `PDK4`) are strongly downregulated (`log2FC = -1.19` to `-3.41`).
+   - *Hypothesis for single-cell follow-up:* Bulk RNA-seq mixes cellular proportions with per-cell expression. `COL11A1` likely marks an expanding tumor-specific myofibroblast/myCAF population, whereas `DCN`/`DPT` drop due to relative dilution of normal resident alveolar fibroblasts and adipocytes.
 
 2. **Collinearity Driven by Cell-Type Composition (`SLC6A4`, `AGER`, `RTKN2`)**
-   - *Observation in Level 2:* Top bulk DEGs show `|r| = 0.722` pairwise correlation (`SLC6A4` `-7.79`, `AGER` `-6.62`). L1 Logistic Regression eliminates `SLC6A4` and `AGER` (rank 13,101) while retaining single proxies.
-   - *Hypothesis for Level 3 scRNA-seq:* Are these strong negative bulk markers co-expressed primarily in normal alveolar type I (AT1, `AGER`) and pulmonary capillary endothelial cells (`SLC6A4`, `RTKN2`), meaning bulk classifiers are partly detecting loss of normal alveolar architecture?
+   - *Observation in bulk RNA-seq:* Top bulk DEGs show `|r| = 0.722` pairwise correlation (`SLC6A4` `-7.79`, `AGER` `-6.62`). L1 Logistic Regression eliminates `SLC6A4` and `AGER` (rank 13,101) while retaining single proxies.
+   - *Hypothesis for single-cell follow-up:* Are these strong negative bulk markers co-expressed primarily in normal alveolar type I (AT1, `AGER`) and pulmonary capillary endothelial cells (`SLC6A4`, `RTKN2`), meaning bulk classifiers are partly detecting loss of normal alveolar architecture?
 
 3. **Intra-Tumoral Heterogeneity of Proliferation & DNA Repair (`E2F_TARGETS`, `MYC_TARGETS`, `DNA_REPAIR`)**
-   - *Observation in Level 2:* `MYC_TARGETS_V1/V2` and `DNA_REPAIR` fail ORA (`FDR = 0.41 / 1.00`) yet are highly significant in GSEA/GSVA (`FDR ~ 1e-10`) and replicate across cohorts (`r = 0.885`).
-   - *Hypothesis for Level 3 scRNA-seq:* Do malignant epithelial subpopulations split into distinct cycling (`E2F/G2M`-high) vs. quiescent/invasive (`EMT/ECM`-high) states that bulk averaging obscures?
+   - *Observation in bulk RNA-seq:* `MYC_TARGETS_V1/V2` and `DNA_REPAIR` fail ORA (`FDR = 0.41 / 1.00`) yet are highly significant in GSEA/GSVA (`FDR ~ 1e-10`) and replicate across cohorts (`r = 0.885`).
+   - *Hypothesis for single-cell follow-up:* Do malignant epithelial subpopulations split into distinct cycling (`E2F/G2M`-high) vs. quiescent/invasive (`EMT/ECM`-high) states that bulk averaging obscures?
 """)
 
 if __name__ == "__main__":

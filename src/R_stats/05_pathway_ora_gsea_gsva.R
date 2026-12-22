@@ -61,12 +61,12 @@ ora_h_down <- enricher(
 )@result %>% mutate(Direction = "Down_in_Tumor")
 
 ora_hallmark_all <- bind_rows(ora_h_up, ora_h_down) %>% arrange(p.adjust)
-write_csv(ora_hallmark_all, "results/tables/week7_ora_hallmark_directional.csv")
+write_csv(ora_hallmark_all, "results/tables/ora_hallmark_directional.csv")
 
 # 顺带跑一次 GO:CC ORA，直接对比 GeneTransformer 中的 "Collagen-Containing ECM"
 ora_gocc_up   <- enricher(sig_up, universe = universe_genes, TERM2GENE = gocc_t2g)@result %>% mutate(Direction = "Up")
 ora_gocc_down <- enricher(sig_down, universe = universe_genes, TERM2GENE = gocc_t2g)@result %>% mutate(Direction = "Down")
-write_csv(bind_rows(ora_gocc_up, ora_gocc_down), "results/tables/week7_ora_gocc.csv")
+write_csv(bind_rows(ora_gocc_up, ora_gocc_down), "results/tables/ora_gocc.csv")
 
 # ==============================================================================
 # 3. GSEA：全基因排序（无阈值截断），提取 NES 与 Leading-Edge 核心基因
@@ -81,25 +81,25 @@ gsea_hallmark <- GSEA(
   pvalueCutoff = 1, pAdjustMethod = "BH", verbose = FALSE, seed = TRUE
 )
 gsea_hallmark_df <- gsea_hallmark@result %>% arrange(p.adjust, desc(abs(NES)))
-write_csv(gsea_hallmark_df, "results/tables/week7_gsea_hallmark.csv")
+write_csv(gsea_hallmark_df, "results/tables/gsea_hallmark.csv")
 
 gsea_gocc <- GSEA(
   geneList = gene_rank, TERM2GENE = gocc_t2g,
   pvalueCutoff = 0.05, pAdjustMethod = "BH", verbose = FALSE, seed = TRUE
 )
-write_csv(gsea_gocc@result, "results/tables/week7_gsea_gocc_sig.csv")
+write_csv(gsea_gocc@result, "results/tables/gsea_gocc_sig.csv")
 
 gsea_reactome <- GSEA(
   geneList = gene_rank, TERM2GENE = reactome_t2g,
   pvalueCutoff = 0.05, pAdjustMethod = "BH", verbose = FALSE, seed = TRUE
 )
-write_csv(gsea_reactome@result, "results/tables/week7_gsea_reactome_sig.csv")
+write_csv(gsea_reactome@result, "results/tables/gsea_reactome_sig.csv")
 
 # 绘制 GSEA 经典图：Top 3 激活通路 & Top 3 抑制通路 + Ridgeplot
 top_pos <- gsea_hallmark_df %>% filter(NES > 0) %>% slice_head(n = 3) %>% pull(ID)
 top_neg <- gsea_hallmark_df %>% filter(NES < 0) %>% slice_head(n = 3) %>% pull(ID)
 
-pdf("results/figures/week7_gsea_hallmark_plots.pdf", width = 10, height = 7)
+pdf("results/figures/gsea_hallmark_plots.pdf", width = 10, height = 7)
 if (length(top_pos) > 0) {
   print(gseaplot2(gsea_hallmark, geneSetID = top_pos, title = "Top Activated Hallmarks in Tumor"))
 }
@@ -160,7 +160,7 @@ fit_gsva <- eBayes(lmFit(gsva_mat, design_gsva))
 gsva_diff <- topTable(fit_gsva, coef = grep("conditionTumor", colnames(design_gsva)),
                       number = Inf, sort.by = "P") %>%
   rownames_to_column("Pathway")
-write_csv(gsva_diff, "results/tables/week7_gsva_pathway_limma.csv")
+write_csv(gsva_diff, "results/tables/gsva_pathway_limma.csv")
 
 # 绘制 Top 25 差异 Hallmark 通路活性热图
 top25_pw <- head(gsva_diff$Pathway, 25)
@@ -168,7 +168,7 @@ anno_col <- data.frame(Condition = meta_p$condition, row.names = rownames(meta_p
 # 按 Normal 在左, Tumor 在右排序更直观
 col_order <- order(meta_p$condition)
 
-pdf("results/figures/week7_gsva_hallmark_heatmap.pdf", width = 10, height = 8)
+pdf("results/figures/gsva_hallmark_heatmap.pdf", width = 10, height = 8)
 pheatmap(
   gsva_mat[top25_pw, col_order],
   annotation_col = anno_col[col_order, , drop = FALSE],
@@ -206,9 +206,9 @@ pathway_compare <- gsea_sum %>%
   left_join(gsva_sum, by = "Pathway") %>%
   arrange(GSEA_FDR)
 
-write_csv(pathway_compare, "results/tables/week7_ora_gsea_gsva_comparison.csv")
+write_csv(pathway_compare, "results/tables/ora_gsea_gsva_comparison.csv")
 
-cat("\n================ 第 7 周通路分析完成摘要 ================\n")
+cat("\n================ 通路分析完成摘要 ================\n")
 cat("ORA 显著 Hallmark 通路 (FDR < 0.05):", sum(ora_hallmark_all$p.adjust < 0.05), "\n")
 cat("GSEA 显著 Hallmark 通路 (FDR < 0.05):", sum(gsea_hallmark_df$p.adjust < 0.05), "\n")
 cat("GSVA 显著差异 Hallmark 通路 (FDR < 0.05):", sum(gsva_diff$adj.P.Val < 0.05), "\n")
